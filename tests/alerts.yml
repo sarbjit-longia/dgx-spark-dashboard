@@ -1,0 +1,29 @@
+rule_files:
+  - ../prometheus/alerts.yml
+evaluation_interval: 15s
+tests:
+  - interval: 15s
+    input_series:
+      - series: 'node_memory_MemAvailable_bytes{job="spark-node"}'
+        values: '2147483648+0x20 6442450944'
+      - series: 'node_vmstat_oom_kill{job="spark-node"}'
+        values: '5+0x8 6+0x12'
+    alert_rule_test:
+      - eval_time: 4m45s
+        alertname: SparkMemoryLow
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: SparkMemoryLow
+        exp_alerts:
+          - exp_labels: {job: spark-node, severity: warning}
+            exp_annotations:
+              summary: "Less than 3 GiB of shared memory available"
+      - eval_time: 5m15s
+        alertname: SparkMemoryLow
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: SparkOomKill
+        exp_alerts:
+          - exp_labels: {job: spark-node, severity: critical}
+            exp_annotations:
+              summary: "Linux reported an out-of-memory kill"

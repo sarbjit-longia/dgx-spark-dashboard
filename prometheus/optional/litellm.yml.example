@@ -1,0 +1,13 @@
+# Set the endpoint and CA to match your HTTPS gateway. Use a metrics-only key.
+- job_name: spark-litellm
+  scheme: https
+  authorization:
+    credentials_file: /etc/prometheus/optional/litellm.token
+  tls_config:
+    ca_file: /etc/prometheus/optional/ca.pem
+  static_configs:
+    - targets: ['gateway.example.com:4000']
+  metric_relabel_configs:
+    - source_labels: [__name__]
+      regex: 'litellm_((input_tokens|output_tokens|proxy_total_requests|proxy_failed_requests)_metric_total|(request_total_latency|llm_api_time_to_first_token)_metric_(bucket|sum|count))'
+      action: keep

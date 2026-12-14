@@ -1,0 +1,38 @@
+groups:
+  - name: spark
+    rules:
+      - alert: SparkTargetDown
+        expr: up{job=~"spark-.+"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "Cannot scrape {{ $labels.job }}"
+      - alert: SparkGpuCollectionFailed
+        expr: nvidia_smi_last_collect_success{job="spark-gpu"} == 0 or absent(nvidia_smi_utilization_gpu_ratio{job="spark-gpu"})
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "GPU telemetry is missing or failed"
+      - alert: SparkMemoryLow
+        expr: node_memory_MemAvailable_bytes{job="spark-node"} < 3 * 1024^3
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Less than 3 GiB of shared memory available"
+      - alert: SparkOomKill
+        expr: increase(node_vmstat_oom_kill{job="spark-node"}[5m]) > 0
+        labels: {severity: critical}
+        annotations:
+          summary: "Linux reported an out-of-memory kill"
+      - alert: SparkRootDiskLow
+        expr: node_filesystem_avail_bytes{job="spark-node",mountpoint="/"} / node_filesystem_size_bytes{job="spark-node",mountpoint="/"} < 0.1
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "Less than 10% of the root filesystem available"
+      - alert: SparkThermalSlowdown
+        expr: '{job="spark-gpu",__name__=~"nvidia_smi_clocks_(event|throttle)_reasons_(hw|sw)_thermal_slowdown"} == 1'
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "GPU driver reports thermal slowdown"

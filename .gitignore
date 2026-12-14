@@ -1,0 +1,10 @@
+.env*
+prometheus/optional/*
+!prometheus/optional/*.example
+*.key
+*.pem
+*.token
+*.crt
+.DS_Store
+__pycache__/
+*.log
