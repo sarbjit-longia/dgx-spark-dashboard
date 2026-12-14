@@ -1,6 +1,7 @@
 """Check Grafana layout and parse all panel queries with Prometheus' own parser."""
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import tempfile
@@ -39,5 +40,13 @@ with tempfile.TemporaryDirectory() as tmp:
     path = Path(tmp) / "queries.yml"
     path.write_text(json.dumps({"groups": [{"name": "queries", "rules": rules}]}))
     subprocess.run([tool, "check", "rules", str(path)], check=True)
-subprocess.run([tool, "check", "config", "prometheus/prometheus.yml"], cwd=root, check=True)
+    # Exercise the optional fragments too. The default glob is empty on a clean clone.
+    config = Path(tmp) / "prometheus"
+    shutil.copytree(root / "prometheus", config, ignore=shutil.ignore_patterns("*.token", "*.pem"))
+    for example in (config / "optional").glob("*.example"):
+        target = example.with_suffix("")
+        target.write_text(example.read_text().replace("/etc/prometheus/", str(config) + "/"))
+    for name in ("ca.pem", "litellm.token"):
+        (config / "optional" / name).touch()
+    subprocess.run([tool, "check", "config", str(config / "prometheus.yml")], check=True)
 subprocess.run([tool, "test", "rules", "tests/alerts.yml"], cwd=root, check=True)

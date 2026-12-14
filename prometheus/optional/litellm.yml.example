@@ -1,3 +1,4 @@
+scrape_configs:
 # Set the endpoint and CA to match your HTTPS gateway. Use a metrics-only key.
 - job_name: spark-litellm
   scheme: https

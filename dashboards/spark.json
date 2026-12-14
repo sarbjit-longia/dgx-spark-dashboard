@@ -1,5 +1,5 @@
 {
-  "title": "DGX Spark   /   System & inference",
+  "title": "DGX Spark / System & inference",
   "uid": "dgx-spark",
   "schemaVersion": 41,
   "version": 1,
@@ -240,7 +240,7 @@
     },
     {
       "id": 5,
-      "title": "Memory available",
+      "title": "Available RAM",
       "type": "stat",
       "datasource": {
         "type": "prometheus",
@@ -286,7 +286,7 @@
             "uid": "spark-prometheus"
           },
           "expr": "node_memory_MemAvailable_bytes{job=\"spark-node\"}",
-          "legendFormat": "Memory available",
+          "legendFormat": "Available RAM",
           "instant": false,
           "range": true,
           "editorMode": "code"
@@ -295,7 +295,7 @@
     },
     {
       "id": 6,
-      "title": "Compute processes",
+      "title": "GPU processes",
       "type": "stat",
       "datasource": {
         "type": "prometheus",
@@ -341,7 +341,7 @@
             "uid": "spark-prometheus"
           },
           "expr": "nvidia_smi_compute_apps{job=\"spark-gpu\"}",
-          "legendFormat": "Compute processes",
+          "legendFormat": "GPU processes",
           "instant": false,
           "range": true,
           "editorMode": "code"
@@ -914,7 +914,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Compute processes"
+              "options": "GPU processes"
             },
             "properties": [
               {
@@ -972,7 +972,7 @@
             "uid": "spark-prometheus"
           },
           "expr": "sum(nvidia_smi_compute_app_used_memory_bytes{job=\"spark-gpu\"})",
-          "legendFormat": "Compute processes",
+          "legendFormat": "GPU processes",
           "instant": false,
           "range": true,
           "editorMode": "code"

@@ -4,6 +4,10 @@ See what happens to GPU load, shared memory and response time when an inference 
 
 The first screen pairs six live readings with gauges and synchronized trends. Expand the rows to inspect process allocations, thermal limits, CPU stalls, swap, NVMe, traffic and collector health. Optional LiteLLM and cAdvisor rows are collapsed on a fresh install.
 
+![Grafana overview with synthetic GPU, CPU, load and shared memory data](docs/overview.png)
+
+*Preview rendered with synthetic telemetry.*
+
 ## Run on a Spark
 
 Requires Linux, Docker Compose v2 or newer, the NVIDIA Container Toolkit and a working `nvidia-smi`. The stack uses host networking. Check that loopback ports 3000, 9090, 9100 and 9835 are free. Exporters use the host PID namespace and Node Exporter reads the host filesystem through a read-only mount.
@@ -31,7 +35,7 @@ The scrape interval is 15 seconds. Rate charts need at least two samples. Inspec
 
 **LiteLLM** — Enable the [Prometheus callback](https://docs.litellm.ai/docs/proxy/prometheus) on the gateway. Copy `prometheus/optional/litellm.yml.example` to `prometheus/optional/litellm.yml`. Set the HTTPS target and supply its CA and bearer token as the indicated files. Give the Prometheus container user (typically UID 65534) read access. Keep these local files out of Git. Inspect labels before enabling this on a shared machine, since gateway metrics can include client identifiers. Restart Prometheus after changing scrape configuration. Verify `up{job="spark-litellm"}` and send a normal streaming request through the gateway. Direct Ollama traffic bypasses this source. Output throughput is tokens per elapsed second across requests. TTFT requires a streaming timing histogram.
 
-**Containers** — The optional overlay uses privileged cAdvisor with access to the Docker socket and host files. To enable it on a trusted host, run the following. Include both Compose files in subsequent management commands.
+**Containers** — The optional overlay uses privileged cAdvisor with access to the Docker and containerd sockets, the host cgroup namespace and host files. To enable it on a trusted host, run the following. Include both Compose files in subsequent management commands.
 
 ```sh
 cp prometheus/optional/containers.yml.example prometheus/optional/containers.yml
